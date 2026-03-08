@@ -6,25 +6,25 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { CircleNotch, ArrowLeft } from "@phosphor-icons/react";
-import { sendPhoneCode, verifyPhoneCode } from "@/api/auth";
-import useAuthStore from "@/store/authStore";
 import { toast } from "sonner";
 import { CodeVerificationInput } from "./CodeVerificationInput";
 import PhoneInput from "react-phone-number-input";
 import "react-phone-number-input/style.css";
 import { phoneSchema, type PhoneFormData } from "@/schemas/auth";
+import { useSendPhoneCode, useVerifyPhoneCode } from "@/hooks";
 
 type PhoneAuthStep = "phone" | "code";
 
 export const PhoneAuthForm: React.FC = () => {
   const [step, setStep] = useState<PhoneAuthStep>("phone");
   const [phoneNumber, setPhoneNumber] = useState<string>("");
-  const [isLoading, setIsLoading] = useState(false);
   const [resendCountdown, setResendCountdown] = useState(0);
   const [verificationError, setVerificationError] = useState<string | null>(
     null
   );
-  const { login } = useAuthStore();
+
+  const sendCodeMutation = useSendPhoneCode();
+  const verifyCodeMutation = useVerifyPhoneCode();
 
   const {
     control,
@@ -39,6 +39,7 @@ export const PhoneAuthForm: React.FC = () => {
   });
 
   const phoneValue = watch("phone");
+  const isLoading = sendCodeMutation.isPending || verifyCodeMutation.isPending;
 
   useEffect(() => {
     if (resendCountdown > 0) {
@@ -51,76 +52,69 @@ export const PhoneAuthForm: React.FC = () => {
   }, [resendCountdown]);
 
   const handleSendCode = async (data: PhoneFormData) => {
-    try {
-      setIsLoading(true);
-      setPhoneNumber(data.phone);
+    setPhoneNumber(data.phone);
 
-      const response = await sendPhoneCode(data.phone);
-
-      if (response.success) {
-        setStep("code");
-        setResendCountdown(30);
-        toast.success("Verification code sent!");
-      } else {
-        const errorMessage = response.error?.message || "Failed to send code";
+    sendCodeMutation.mutate(data.phone, {
+      onSuccess: (response) => {
+        if (response.success) {
+          setStep("code");
+          setResendCountdown(30);
+          toast.success("Verification code sent!");
+        } else {
+          const errorMessage = response.error?.message || "Failed to send code";
+          setFormError("phone", { message: errorMessage });
+          toast.error(errorMessage);
+        }
+      },
+      onError: () => {
+        const errorMessage = "An unexpected error occurred";
         setFormError("phone", { message: errorMessage });
         toast.error(errorMessage);
-      }
-    } catch {
-      const errorMessage = "An unexpected error occurred";
-      setFormError("phone", { message: errorMessage });
-      toast.error(errorMessage);
-    } finally {
-      setIsLoading(false);
-    }
+      },
+    });
   };
 
   const handleVerifyCode = async (code: string) => {
-    try {
-      setIsLoading(true);
-      setVerificationError(null);
+    setVerificationError(null);
 
-      const response = await verifyPhoneCode(phoneNumber, code);
-
-      if (response.success && response.data) {
-        login(response.data.user, response.data.token);
-        toast.success("Successfully logged in!");
-      } else {
-        const errorMessage =
-          response.error?.message || "Invalid verification code";
-        setVerificationError(errorMessage);
-        toast.error(errorMessage);
+    verifyCodeMutation.mutate(
+      { phoneNumber, code },
+      {
+        onSuccess: (response) => {
+          if (!response.success) {
+            const errorMessage =
+              response.error?.message || "Invalid verification code";
+            setVerificationError(errorMessage);
+            toast.error(errorMessage);
+          }
+        },
+        onError: () => {
+          const errorMessage = "An unexpected error occurred";
+          setVerificationError(errorMessage);
+          toast.error(errorMessage);
+        },
       }
-    } catch {
-      const errorMessage = "An unexpected error occurred";
-      setVerificationError(errorMessage);
-      toast.error(errorMessage);
-    } finally {
-      setIsLoading(false);
-    }
+    );
   };
 
   const handleResendCode = async () => {
     if (resendCountdown > 0) return;
 
-    try {
-      setIsLoading(true);
-
-      const response = await sendPhoneCode(phoneNumber);
-
-      if (response.success) {
-        setResendCountdown(30);
-        toast.success("Code resent!");
-      } else {
-        const errorMessage = response.error?.message || "Failed to resend code";
-        toast.error(errorMessage);
-      }
-    } catch {
-      const errorMessage = "An unexpected error occurred";
-      toast.error(errorMessage);
-    } finally {
-      setIsLoading(false);
-    }
+    sendCodeMutation.mutate(phoneNumber, {
+      onSuccess: (response) => {
+        if (response.success) {
+          setResendCountdown(30);
+          toast.success("Code resent!");
+        } else {
+          const errorMessage =
+            response.error?.message || "Failed to resend code";
+          toast.error(errorMessage);
+        }
+      },
+      onError: () => {
+        toast.error("An unexpected error occurred");
+      },
+    });
   };
 
   const handleBackToPhone = () => {

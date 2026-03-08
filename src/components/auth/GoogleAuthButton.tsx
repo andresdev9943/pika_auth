@@ -1,39 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { Button } from "@/components/ui/button";
 import { CircleNotch } from "@phosphor-icons/react";
-import { loginWithGoogle } from "@/api/auth";
-import useAuthStore from "@/store/authStore";
-import { toast } from "sonner";
+import { useGoogleLogin } from "@/hooks";
 
 export const GoogleAuthButton: React.FC = () => {
-  const [isLoading, setIsLoading] = useState(false);
-  const { login, setError } = useAuthStore();
+  const googleLoginMutation = useGoogleLogin();
 
-  const handleGoogleLogin = async () => {
-    try {
-      setIsLoading(true);
-      setError(null);
-
-      const response = await loginWithGoogle();
-
-      if (response.success && response.data) {
-        login(response.data.user, response.data.token);
-        toast.success("Successfully logged in with Google!");
-      } else {
-        const errorMessage =
-          response.error?.message || "Failed to login with Google";
-        setError(errorMessage);
-        toast.error(errorMessage);
-      }
-    } catch {
-      const errorMessage = "An unexpected error occurred";
-      setError(errorMessage);
-      toast.error(errorMessage);
-    } finally {
-      setIsLoading(false);
-    }
+  const handleGoogleLogin = () => {
+    googleLoginMutation.mutate();
   };
 
   return (
@@ -41,10 +17,10 @@ export const GoogleAuthButton: React.FC = () => {
       variant="outline"
       className="w-full h-11 text-sm font-medium transition-all hover:scale-[1.01] hover:shadow-lg hover:shadow-primary/20"
       onClick={handleGoogleLogin}
-      disabled={isLoading}
+      disabled={googleLoginMutation.isPending}
       aria-label="Sign in with Google"
     >
-      {isLoading ? (
+      {googleLoginMutation.isPending ? (
         <>
           <CircleNotch className="animate-spin" />
           <span>Signing in...</span>

@@ -7,23 +7,23 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CircleNotch, ArrowLeft } from "@phosphor-icons/react";
-import { sendEmailCode, verifyEmailCode } from "@/api/auth";
-import useAuthStore from "@/store/authStore";
 import { toast } from "sonner";
 import { CodeVerificationInput } from "./CodeVerificationInput";
 import { emailSchema, type EmailFormData } from "@/schemas/auth";
+import { useSendEmailCode, useVerifyEmailCode } from "@/hooks";
 
 type EmailAuthStep = "email" | "code";
 
 export const EmailAuthForm: React.FC = () => {
   const [step, setStep] = useState<EmailAuthStep>("email");
   const [email, setEmail] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
   const [resendCountdown, setResendCountdown] = useState(0);
   const [verificationError, setVerificationError] = useState<string | null>(
     null
   );
-  const { login } = useAuthStore();
+
+  const sendCodeMutation = useSendEmailCode();
+  const verifyCodeMutation = useVerifyEmailCode();
 
   const {
     register,
@@ -38,6 +38,7 @@ export const EmailAuthForm: React.FC = () => {
   });
 
   const emailValue = watch("email");
+  const isLoading = sendCodeMutation.isPending || verifyCodeMutation.isPending;
 
   useEffect(() => {
     if (resendCountdown > 0) {
@@ -50,76 +51,69 @@ export const EmailAuthForm: React.FC = () => {
   }, [resendCountdown]);
 
   const handleSendCode = async (data: EmailFormData) => {
-    try {
-      setIsLoading(true);
-      setEmail(data.email);
+    setEmail(data.email);
 
-      const response = await sendEmailCode(data.email);
-
-      if (response.success) {
-        setStep("code");
-        setResendCountdown(30);
-        toast.success("Verification code sent to your email!");
-      } else {
-        const errorMessage = response.error?.message || "Failed to send code";
+    sendCodeMutation.mutate(data.email, {
+      onSuccess: (response) => {
+        if (response.success) {
+          setStep("code");
+          setResendCountdown(30);
+          toast.success("Verification code sent to your email!");
+        } else {
+          const errorMessage = response.error?.message || "Failed to send code";
+          setFormError("email", { message: errorMessage });
+          toast.error(errorMessage);
+        }
+      },
+      onError: () => {
+        const errorMessage = "An unexpected error occurred";
         setFormError("email", { message: errorMessage });
         toast.error(errorMessage);
-      }
-    } catch {
-      const errorMessage = "An unexpected error occurred";
-      setFormError("email", { message: errorMessage });
-      toast.error(errorMessage);
-    } finally {
-      setIsLoading(false);
-    }
+      },
+    });
   };
 
   const handleVerifyCode = async (code: string) => {
-    try {
-      setIsLoading(true);
-      setVerificationError(null);
+    setVerificationError(null);
 
-      const response = await verifyEmailCode(email, code);
-
-      if (response.success && response.data) {
-        login(response.data.user, response.data.token);
-        toast.success("Successfully logged in!");
-      } else {
-        const errorMessage =
-          response.error?.message || "Invalid verification code";
-        setVerificationError(errorMessage);
-        toast.error(errorMessage);
+    verifyCodeMutation.mutate(
+      { email, code },
+      {
+        onSuccess: (response) => {
+          if (!response.success) {
+            const errorMessage =
+              response.error?.message || "Invalid verification code";
+            setVerificationError(errorMessage);
+            toast.error(errorMessage);
+          }
+        },
+        onError: () => {
+          const errorMessage = "An unexpected error occurred";
+          setVerificationError(errorMessage);
+          toast.error(errorMessage);
+        },
       }
-    } catch {
-      const errorMessage = "An unexpected error occurred";
-      setVerificationError(errorMessage);
-      toast.error(errorMessage);
-    } finally {
-      setIsLoading(false);
-    }
+    );
   };
 
   const handleResendCode = async () => {
     if (resendCountdown > 0) return;
 
-    try {
-      setIsLoading(true);
-
-      const response = await sendEmailCode(email);
-
-      if (response.success) {
-        setResendCountdown(30);
-        toast.success("Code resent!");
-      } else {
-        const errorMessage = response.error?.message || "Failed to resend code";
-        toast.error(errorMessage);
-      }
-    } catch {
-      const errorMessage = "An unexpected error occurred";
-      toast.error(errorMessage);
-    } finally {
-      setIsLoading(false);
-    }
+    sendCodeMutation.mutate(email, {
+      onSuccess: (response) => {
+        if (response.success) {
+          setResendCountdown(30);
+          toast.success("Code resent!");
+        } else {
+          const errorMessage =
+            response.error?.message || "Failed to resend code";
+          toast.error(errorMessage);
+        }
+      },
+      onError: () => {
+        toast.error("An unexpected error occurred");
+      },
+    });
   };
 
   const handleBackToEmail = () => {
