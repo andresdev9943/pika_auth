@@ -123,7 +123,11 @@ export const EmailAuthForm: React.FC = () => {
 
   if (step === "code") {
     return (
-      <div className="space-y-6 animate-fade-in-up">
+      <div
+        className="space-y-6 animate-fade-in-up"
+        role="form"
+        aria-label="Email verification code input"
+      >
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <Button
@@ -131,16 +135,22 @@ export const EmailAuthForm: React.FC = () => {
               size="icon-sm"
               onClick={handleBackToEmail}
               disabled={isLoading}
-              aria-label="Back to email input"
+              aria-label="Go back to email input"
               className="hover:bg-primary/10 hover:text-primary"
             >
-              <ArrowLeft />
+              <ArrowLeft aria-hidden="true" />
             </Button>
             <div>
-              <h3 className="text-lg font-semibold font-mono text-primary">
+              <h3
+                className="text-lg font-semibold font-mono text-primary"
+                id="verify-email-heading"
+              >
                 Check your email
               </h3>
-              <p className="text-xs text-muted-foreground font-mono">
+              <p
+                className="text-xs text-muted-foreground font-mono"
+                id="verify-email-description"
+              >
                 Enter the code sent to {email}
               </p>
             </div>
@@ -152,13 +162,20 @@ export const EmailAuthForm: React.FC = () => {
           disabled={isLoading}
           error={verificationError}
           autoFocus
+          ariaLabelledBy="verify-email-heading"
+          ariaDescribedBy="verify-email-description"
         />
 
-        <div className="text-center">
+        <div className="text-center" role="status" aria-live="polite">
           {resendCountdown > 0 ? (
             <p className="text-sm text-muted-foreground font-mono">
               Resend code in{" "}
-              <span className="text-primary font-bold">{resendCountdown}s</span>
+              <span
+                className="text-primary font-bold"
+                aria-label={`${resendCountdown} seconds`}
+              >
+                {resendCountdown}s
+              </span>
             </p>
           ) : (
             <Button
@@ -166,6 +183,7 @@ export const EmailAuthForm: React.FC = () => {
               onClick={handleResendCode}
               disabled={isLoading}
               className="text-primary hover:text-primary/80 font-mono"
+              aria-label="Resend verification code"
             >
               Resend code
             </Button>
@@ -173,8 +191,18 @@ export const EmailAuthForm: React.FC = () => {
         </div>
 
         {isLoading && (
-          <div className="flex justify-center">
-            <CircleNotch className="animate-spin text-primary" size={24} />
+          <div
+            className="flex justify-center"
+            role="status"
+            aria-live="polite"
+            aria-label="Verifying code"
+          >
+            <CircleNotch
+              className="animate-spin text-primary"
+              size={24}
+              aria-hidden="true"
+            />
+            <span className="sr-only">Verifying your code...</span>
           </div>
         )}
       </div>
@@ -186,6 +214,8 @@ export const EmailAuthForm: React.FC = () => {
       onSubmit={handleSubmit(handleSendCode)}
       className="space-y-6"
       noValidate
+      role="form"
+      aria-label="Sign in with email"
     >
       <div className="space-y-2">
         <Label htmlFor="email" className="text-sm font-medium">
@@ -205,6 +235,7 @@ export const EmailAuthForm: React.FC = () => {
           disabled={isLoading}
           aria-invalid={!!errors.email}
           aria-describedby={errors.email ? "email-error" : undefined}
+          aria-required="true"
           className="h-12 bg-dark-card/80 backdrop-blur-sm"
         />
         {errors.email && (
@@ -212,6 +243,7 @@ export const EmailAuthForm: React.FC = () => {
             id="email-error"
             className="text-sm text-destructive font-mono animate-shake"
             role="alert"
+            aria-live="polite"
           >
             {errors.email.message}
           </p>
@@ -222,12 +254,16 @@ export const EmailAuthForm: React.FC = () => {
         type="submit"
         className="w-full h-12 text-sm font-medium font-mono"
         disabled={isLoading || !emailValue}
+        aria-label={
+          isLoading ? "Sending verification code" : "Send verification code"
+        }
       >
         {isLoading ? (
           <>
             <CircleNotch
               className="animate-spin text-primary-foreground"
               size={20}
+              aria-hidden="true"
             />
             <span>Sending...</span>
           </>

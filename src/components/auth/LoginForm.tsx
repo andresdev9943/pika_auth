@@ -18,9 +18,16 @@ export const LoginForm: React.FC = () => {
   const [activeTab, setActiveTab] = useState("google");
 
   return (
-    <Card className="w-full max-w-md mx-auto glass glow-hover border-2 border-primary/20 transition-all duration-300 hover:border-primary/40">
+    <Card
+      className="w-full max-w-md mx-auto glass glow-hover border-2 border-primary/20 transition-all duration-300 hover:border-primary/40"
+      role="region"
+      aria-label="Login form"
+    >
       <CardHeader className="space-y-2 pb-6">
-        <CardTitle className="text-2xl font-bold text-center text-shimmer">
+        <CardTitle
+          className="text-2xl font-bold text-center text-shimmer"
+          id="login-heading"
+        >
           Welcome back
         </CardTitle>
         <CardDescription className="text-center text-muted-foreground font-mono text-xs">
@@ -33,6 +40,7 @@ export const LoginForm: React.FC = () => {
           onValueChange={setActiveTab}
           className="w-full mb-3"
           orientation="horizontal"
+          aria-labelledby="login-heading"
         >
           <TabsList
             variant="line"
@@ -42,33 +50,42 @@ export const LoginForm: React.FC = () => {
           >
             <TabsTrigger
               value="google"
+              id="google-tab"
               className="flex items-center gap-2 transition-all duration-300 data-active:bg-primary/10 data-active:text-primary data-active:shadow-lg data-active:shadow-primary/20 hover:bg-primary/5"
               role="tab"
               aria-selected={activeTab === "google"}
               aria-controls="google-panel"
+              aria-label="Sign in with Google"
             >
-              <GoogleChromeLogo className="w-4 h-4" />
+              <GoogleChromeLogo className="w-4 h-4" aria-hidden="true" />
               <span className="hidden sm:inline">Google</span>
+              <span className="sm:hidden sr-only">Google</span>
             </TabsTrigger>
             <TabsTrigger
               value="phone"
+              id="phone-tab"
               className="flex items-center gap-2 transition-all duration-300 data-active:bg-primary/10 data-active:text-primary data-active:shadow-lg data-active:shadow-primary/20 hover:bg-primary/5"
               role="tab"
               aria-selected={activeTab === "phone"}
               aria-controls="phone-panel"
+              aria-label="Sign in with phone number"
             >
-              <Phone className="w-4 h-4" />
+              <Phone className="w-4 h-4" aria-hidden="true" />
               <span className="hidden sm:inline">Phone</span>
+              <span className="sm:hidden sr-only">Phone</span>
             </TabsTrigger>
             <TabsTrigger
               value="email"
+              id="email-tab"
               className="flex items-center gap-2 transition-all duration-300 data-active:bg-primary/10 data-active:text-primary data-active:shadow-lg data-active:shadow-primary/20 hover:bg-primary/5"
               role="tab"
               aria-selected={activeTab === "email"}
               aria-controls="email-panel"
+              aria-label="Sign in with email"
             >
-              <EnvelopeSimple className="w-4 h-4" />
+              <EnvelopeSimple className="w-4 h-4" aria-hidden="true" />
               <span className="hidden sm:inline">Email</span>
+              <span className="sm:hidden sr-only">Email</span>
             </TabsTrigger>
           </TabsList>
 

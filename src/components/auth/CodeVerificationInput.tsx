@@ -15,6 +15,8 @@ interface CodeVerificationInputProps {
   disabled?: boolean;
   error?: string | null;
   autoFocus?: boolean;
+  ariaLabelledBy?: string;
+  ariaDescribedBy?: string;
 }
 
 export const CodeVerificationInput: React.FC<CodeVerificationInputProps> = ({
@@ -23,6 +25,8 @@ export const CodeVerificationInput: React.FC<CodeVerificationInputProps> = ({
   disabled = false,
   error = null,
   autoFocus = false,
+  ariaLabelledBy,
+  ariaDescribedBy,
 }) => {
   const [codes, setCodes] = useState<string[]>(Array(length).fill(""));
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
@@ -119,9 +123,20 @@ export const CodeVerificationInput: React.FC<CodeVerificationInputProps> = ({
     inputRefs.current[index]?.select();
   };
 
+  const errorId = "code-verification-error";
+  const describedBy =
+    [ariaDescribedBy, error ? errorId : null].filter(Boolean).join(" ") ||
+    undefined;
+
   return (
     <div className="space-y-2">
-      <div className="flex gap-2 justify-center">
+      <div
+        className="flex gap-2 justify-center"
+        role="group"
+        aria-labelledby={ariaLabelledBy}
+        aria-describedby={describedBy}
+        aria-label={!ariaLabelledBy ? "Verification code input" : undefined}
+      >
         {codes.map((code, index) => (
           <input
             key={index}
@@ -137,8 +152,10 @@ export const CodeVerificationInput: React.FC<CodeVerificationInputProps> = ({
             onPaste={handlePaste}
             onFocus={() => handleFocus(index)}
             disabled={disabled}
-            aria-label={`Digit ${index + 1} of ${length}`}
+            aria-label={`Verification code digit ${index + 1} of ${length}`}
             aria-invalid={!!error}
+            aria-required="true"
+            autoComplete={index === 0 ? "one-time-code" : "off"}
             className={cn(
               "w-12 h-14 text-center text-xl font-mono font-bold rounded-lg border-2 transition-all duration-300",
               "bg-dark-card/80 text-foreground backdrop-blur-sm",
@@ -154,9 +171,10 @@ export const CodeVerificationInput: React.FC<CodeVerificationInputProps> = ({
       </div>
       {error && (
         <p
-          className="text-sm text-destructive text-center"
+          id={errorId}
+          className="text-sm text-destructive text-center font-mono"
           role="alert"
-          aria-live="polite"
+          aria-live="assertive"
         >
           {error}
         </p>
