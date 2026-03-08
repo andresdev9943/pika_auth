@@ -31,7 +31,7 @@ export const LoginForm: React.FC = () => {
         <Tabs
           value={activeTab}
           onValueChange={setActiveTab}
-          className="w-full"
+          className="w-full mb-3"
           orientation="horizontal"
         >
           <TabsList
@@ -107,25 +107,6 @@ export const LoginForm: React.FC = () => {
             <EmailAuthForm />
           </TabsContent>
         </Tabs>
-
-        <div className="mt-8 pt-6 border-t border-primary/10">
-          <p className="text-xs text-center text-muted-foreground font-mono">
-            By continuing, you agree to our{" "}
-            <a
-              href="#"
-              className="text-primary hover:underline transition-all hover:text-primary/80"
-            >
-              Terms of Service
-            </a>{" "}
-            and{" "}
-            <a
-              href="#"
-              className="text-primary hover:underline transition-all hover:text-primary/80"
-            >
-              Privacy Policy
-            </a>
-          </p>
-        </div>
       </CardContent>
     </Card>
   );
