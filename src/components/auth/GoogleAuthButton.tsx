@@ -4,9 +4,11 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { CircleNotch } from "@phosphor-icons/react";
 import { useGoogleLogin } from "@/hooks";
+import { useTranslations } from "next-intl";
 
 export const GoogleAuthButton: React.FC = () => {
   const googleLoginMutation = useGoogleLogin();
+  const t = useTranslations("auth");
 
   const handleGoogleLogin = () => {
     googleLoginMutation.mutate();
@@ -20,8 +22,8 @@ export const GoogleAuthButton: React.FC = () => {
       disabled={googleLoginMutation.isPending}
       aria-label={
         googleLoginMutation.isPending
-          ? "Signing in with Google"
-          : "Sign in with Google"
+          ? t("signingInWithGoogle")
+          : t("signInWithGoogle")
       }
       aria-busy={googleLoginMutation.isPending}
     >
@@ -32,7 +34,7 @@ export const GoogleAuthButton: React.FC = () => {
             size={20}
             aria-hidden="true"
           />
-          <span className="font-mono">Signing in...</span>
+          <span className="font-mono">{t("signingInWithGoogle")}...</span>
         </>
       ) : (
         <>
@@ -62,7 +64,7 @@ export const GoogleAuthButton: React.FC = () => {
               fill="#EA4335"
             />
           </svg>
-          <span className="font-mono">Continue with Google</span>
+          <span className="font-mono">{t("continueWithGoogle")}</span>
         </>
       )}
     </Button>

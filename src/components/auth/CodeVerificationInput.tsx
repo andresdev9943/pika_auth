@@ -8,6 +8,7 @@ import React, {
   ClipboardEvent,
 } from "react";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 interface CodeVerificationInputProps {
   length?: number;
@@ -30,6 +31,7 @@ export const CodeVerificationInput: React.FC<CodeVerificationInputProps> = ({
 }) => {
   const [codes, setCodes] = useState<string[]>(Array(length).fill(""));
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const t = useTranslations("verification");
 
   useEffect(() => {
     if (autoFocus && inputRefs.current[0]) {
@@ -135,7 +137,7 @@ export const CodeVerificationInput: React.FC<CodeVerificationInputProps> = ({
         role="group"
         aria-labelledby={ariaLabelledBy}
         aria-describedby={describedBy}
-        aria-label={!ariaLabelledBy ? "Verification code input" : undefined}
+        aria-label={!ariaLabelledBy ? t("codeInputLabel") : undefined}
       >
         {codes.map((code, index) => (
           <input
@@ -152,7 +154,7 @@ export const CodeVerificationInput: React.FC<CodeVerificationInputProps> = ({
             onPaste={handlePaste}
             onFocus={() => handleFocus(index)}
             disabled={disabled}
-            aria-label={`Verification code digit ${index + 1} of ${length}`}
+            aria-label={t("codeLabel", { digit: index + 1, total: length })}
             aria-invalid={!!error}
             aria-required="true"
             autoComplete={index === 0 ? "one-time-code" : "off"}

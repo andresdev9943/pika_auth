@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { CodeVerificationInput } from "./CodeVerificationInput";
 import { emailSchema, type EmailFormData } from "@/schemas/auth";
 import { useSendEmailCode, useVerifyEmailCode } from "@/hooks";
+import { useTranslations } from "next-intl";
 
 type EmailAuthStep = "email" | "code";
 
@@ -24,6 +25,8 @@ export const EmailAuthForm: React.FC = () => {
 
   const sendCodeMutation = useSendEmailCode();
   const verifyCodeMutation = useVerifyEmailCode();
+  const t = useTranslations("auth");
+  const tCommon = useTranslations("common");
 
   const {
     register,
@@ -58,15 +61,15 @@ export const EmailAuthForm: React.FC = () => {
         if (response.success) {
           setStep("code");
           setResendCountdown(30);
-          toast.success("Verification code sent to your email!");
+          toast.success(t("verificationCodeSentEmail"));
         } else {
-          const errorMessage = response.error?.message || "Failed to send code";
+          const errorMessage = response.error?.message || t("failedToSendCode");
           setFormError("email", { message: errorMessage });
           toast.error(errorMessage);
         }
       },
       onError: () => {
-        const errorMessage = "An unexpected error occurred";
+        const errorMessage = tCommon("unexpectedError");
         setFormError("email", { message: errorMessage });
         toast.error(errorMessage);
       },
@@ -82,13 +85,13 @@ export const EmailAuthForm: React.FC = () => {
         onSuccess: (response) => {
           if (!response.success) {
             const errorMessage =
-              response.error?.message || "Invalid verification code";
+              response.error?.message || t("invalidVerificationCode");
             setVerificationError(errorMessage);
             toast.error(errorMessage);
           }
         },
         onError: () => {
-          const errorMessage = "An unexpected error occurred";
+          const errorMessage = tCommon("unexpectedError");
           setVerificationError(errorMessage);
           toast.error(errorMessage);
         },
@@ -103,15 +106,15 @@ export const EmailAuthForm: React.FC = () => {
       onSuccess: (response) => {
         if (response.success) {
           setResendCountdown(30);
-          toast.success("Code resent!");
+          toast.success(t("codeResent"));
         } else {
           const errorMessage =
-            response.error?.message || "Failed to resend code";
+            response.error?.message || t("failedToResendCode");
           toast.error(errorMessage);
         }
       },
       onError: () => {
-        toast.error("An unexpected error occurred");
+        toast.error(tCommon("unexpectedError"));
       },
     });
   };
@@ -126,7 +129,7 @@ export const EmailAuthForm: React.FC = () => {
       <div
         className="space-y-6 animate-fade-in-up"
         role="form"
-        aria-label="Email verification code input"
+        aria-label={t("emailVerificationCodeInput")}
       >
         <div className="space-y-2">
           <div className="flex items-center gap-2">
@@ -135,7 +138,7 @@ export const EmailAuthForm: React.FC = () => {
               size="icon-sm"
               onClick={handleBackToEmail}
               disabled={isLoading}
-              aria-label="Go back to email input"
+              aria-label={t("goBackToEmailInput")}
               className="hover:bg-primary/10 hover:text-primary"
             >
               <ArrowLeft aria-hidden="true" />
@@ -145,13 +148,13 @@ export const EmailAuthForm: React.FC = () => {
                 className="text-lg font-semibold font-mono text-primary"
                 id="verify-email-heading"
               >
-                Check your email
+                {t("verifyEmail")}
               </h3>
               <p
                 className="text-xs text-muted-foreground font-mono"
                 id="verify-email-description"
               >
-                Enter the code sent to {email}
+                {t("enterCodeSentTo", { contact: email })}
               </p>
             </div>
           </div>
@@ -169,12 +172,12 @@ export const EmailAuthForm: React.FC = () => {
         <div className="text-center" role="status" aria-live="polite">
           {resendCountdown > 0 ? (
             <p className="text-sm text-muted-foreground font-mono">
-              Resend code in{" "}
+              {t("resendCodeIn")}{" "}
               <span
                 className="text-primary font-bold"
-                aria-label={`${resendCountdown} seconds`}
+                aria-label={`${resendCountdown} ${tCommon("seconds", { count: resendCountdown })}`}
               >
-                {resendCountdown}s
+                {t("seconds", { count: resendCountdown })}
               </span>
             </p>
           ) : (
@@ -183,9 +186,9 @@ export const EmailAuthForm: React.FC = () => {
               onClick={handleResendCode}
               disabled={isLoading}
               className="text-primary hover:text-primary/80 font-mono"
-              aria-label="Resend verification code"
+              aria-label={t("resendVerificationCode")}
             >
-              Resend code
+              {t("resendCode")}
             </Button>
           )}
         </div>
@@ -195,14 +198,14 @@ export const EmailAuthForm: React.FC = () => {
             className="flex justify-center"
             role="status"
             aria-live="polite"
-            aria-label="Verifying code"
+            aria-label={t("verifyingCode")}
           >
             <CircleNotch
               className="animate-spin text-primary"
               size={24}
               aria-hidden="true"
             />
-            <span className="sr-only">Verifying your code...</span>
+            <span className="sr-only">{tCommon("verifying")}</span>
           </div>
         )}
       </div>
@@ -215,16 +218,16 @@ export const EmailAuthForm: React.FC = () => {
       className="space-y-6"
       noValidate
       role="form"
-      aria-label="Sign in with email"
+      aria-label={t("signInWithEmail")}
     >
       <div className="space-y-2">
         <Label htmlFor="email" className="text-sm font-medium">
-          Email address
+          {t("emailAddress")}
         </Label>
         <Input
           id="email"
           type="email"
-          placeholder="you@example.com"
+          placeholder={t("emailPlaceholder")}
           {...register("email", {
             onChange: () => {
               if (errors.email) {
@@ -255,7 +258,7 @@ export const EmailAuthForm: React.FC = () => {
         className="w-full h-12 text-sm font-medium font-mono"
         disabled={isLoading || !emailValue}
         aria-label={
-          isLoading ? "Sending verification code" : "Send verification code"
+          isLoading ? t("sendingVerificationCode") : t("sendVerificationCode")
         }
       >
         {isLoading ? (
@@ -265,10 +268,10 @@ export const EmailAuthForm: React.FC = () => {
               size={20}
               aria-hidden="true"
             />
-            <span>Sending...</span>
+            <span>{tCommon("sending")}</span>
           </>
         ) : (
-          "Send verification code"
+          t("sendVerificationCode")
         )}
       </Button>
     </form>

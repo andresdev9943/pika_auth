@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/navigation";
 import useAuthStore from "@/store/authStore";
+import { useTranslations } from "next-intl";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { isAuthenticated, user } = useAuthStore();
+  const t = useTranslations("common");
 
   useEffect(() => {
     if (!isAuthenticated || !user) {
@@ -37,7 +39,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             aria-hidden="true"
           />
           <div className="text-primary text-lg font-mono animate-pulse">
-            Checking authentication...
+            {t("loading")}
           </div>
         </div>
       </div>

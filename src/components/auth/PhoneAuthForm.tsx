@@ -12,6 +12,7 @@ import PhoneInput from "react-phone-number-input";
 import "react-phone-number-input/style.css";
 import { phoneSchema, type PhoneFormData } from "@/schemas/auth";
 import { useSendPhoneCode, useVerifyPhoneCode } from "@/hooks";
+import { useTranslations } from "next-intl";
 
 type PhoneAuthStep = "phone" | "code";
 
@@ -25,6 +26,9 @@ export const PhoneAuthForm: React.FC = () => {
 
   const sendCodeMutation = useSendPhoneCode();
   const verifyCodeMutation = useVerifyPhoneCode();
+  const t = useTranslations("auth");
+  const tCommon = useTranslations("common");
+  const tVerification = useTranslations("verification");
 
   const {
     control,
@@ -59,15 +63,15 @@ export const PhoneAuthForm: React.FC = () => {
         if (response.success) {
           setStep("code");
           setResendCountdown(30);
-          toast.success("Verification code sent!");
+          toast.success(t("verificationCodeSent"));
         } else {
-          const errorMessage = response.error?.message || "Failed to send code";
+          const errorMessage = response.error?.message || t("failedToSendCode");
           setFormError("phone", { message: errorMessage });
           toast.error(errorMessage);
         }
       },
       onError: () => {
-        const errorMessage = "An unexpected error occurred";
+        const errorMessage = tCommon("unexpectedError");
         setFormError("phone", { message: errorMessage });
         toast.error(errorMessage);
       },
@@ -83,13 +87,13 @@ export const PhoneAuthForm: React.FC = () => {
         onSuccess: (response) => {
           if (!response.success) {
             const errorMessage =
-              response.error?.message || "Invalid verification code";
+              response.error?.message || t("invalidVerificationCode");
             setVerificationError(errorMessage);
             toast.error(errorMessage);
           }
         },
         onError: () => {
-          const errorMessage = "An unexpected error occurred";
+          const errorMessage = tCommon("unexpectedError");
           setVerificationError(errorMessage);
           toast.error(errorMessage);
         },
@@ -104,15 +108,15 @@ export const PhoneAuthForm: React.FC = () => {
       onSuccess: (response) => {
         if (response.success) {
           setResendCountdown(30);
-          toast.success("Code resent!");
+          toast.success(t("codeResent"));
         } else {
           const errorMessage =
-            response.error?.message || "Failed to resend code";
+            response.error?.message || t("failedToResendCode");
           toast.error(errorMessage);
         }
       },
       onError: () => {
-        toast.error("An unexpected error occurred");
+        toast.error(tCommon("unexpectedError"));
       },
     });
   };
@@ -127,7 +131,7 @@ export const PhoneAuthForm: React.FC = () => {
       <div
         className="space-y-6 animate-fade-in-up"
         role="form"
-        aria-label="Phone verification code input"
+        aria-label={t("phoneVerificationCodeInput")}
       >
         <div className="space-y-2">
           <div className="flex items-center gap-2">
@@ -136,7 +140,7 @@ export const PhoneAuthForm: React.FC = () => {
               size="icon-sm"
               onClick={handleBackToPhone}
               disabled={isLoading}
-              aria-label="Go back to phone number input"
+              aria-label={t("goBackToPhoneInput")}
               className="hover:bg-primary/10 hover:text-primary"
             >
               <ArrowLeft aria-hidden="true" />
@@ -146,13 +150,13 @@ export const PhoneAuthForm: React.FC = () => {
                 className="text-lg font-semibold font-mono text-primary"
                 id="verify-phone-heading"
               >
-                Verify your phone
+                {t("verifyPhone")}
               </h3>
               <p
                 className="text-xs text-muted-foreground font-mono"
                 id="verify-phone-description"
               >
-                Enter the code sent to {phoneNumber}
+                {t("enterCodeSentTo", { contact: phoneNumber })}
               </p>
             </div>
           </div>
@@ -170,12 +174,12 @@ export const PhoneAuthForm: React.FC = () => {
         <div className="text-center" role="status" aria-live="polite">
           {resendCountdown > 0 ? (
             <p className="text-sm text-muted-foreground font-mono">
-              Resend code in{" "}
+              {t("resendCodeIn")}{" "}
               <span
                 className="text-primary font-bold"
-                aria-label={`${resendCountdown} seconds`}
+                aria-label={`${resendCountdown} ${tCommon("seconds", { count: resendCountdown })}`}
               >
-                {resendCountdown}s
+                {t("seconds", { count: resendCountdown })}
               </span>
             </p>
           ) : (
@@ -184,9 +188,9 @@ export const PhoneAuthForm: React.FC = () => {
               onClick={handleResendCode}
               disabled={isLoading}
               className="text-primary hover:text-primary/80 font-mono"
-              aria-label="Resend verification code"
+              aria-label={t("resendVerificationCode")}
             >
-              Resend code
+              {t("resendCode")}
             </Button>
           )}
         </div>
@@ -196,14 +200,14 @@ export const PhoneAuthForm: React.FC = () => {
             className="flex justify-center"
             role="status"
             aria-live="polite"
-            aria-label="Verifying code"
+            aria-label={t("verifyingCode")}
           >
             <CircleNotch
               className="animate-spin text-primary"
               size={24}
               aria-hidden="true"
             />
-            <span className="sr-only">Verifying your code...</span>
+            <span className="sr-only">{tCommon("verifying")}</span>
           </div>
         )}
       </div>
@@ -216,11 +220,11 @@ export const PhoneAuthForm: React.FC = () => {
       className="space-y-6"
       noValidate
       role="form"
-      aria-label="Sign in with phone number"
+      aria-label={t("signInWithPhone")}
     >
       <div className="space-y-2">
         <Label htmlFor="phone" className="text-sm font-medium">
-          Phone number
+          {t("phoneNumber")}
         </Label>
         <div className="phone-input-container">
           <Controller
@@ -265,7 +269,7 @@ export const PhoneAuthForm: React.FC = () => {
         className="w-full h-12 text-sm font-medium font-mono"
         disabled={isLoading || !phoneValue}
         aria-label={
-          isLoading ? "Sending verification code" : "Send verification code"
+          isLoading ? t("sendingVerificationCode") : t("sendVerificationCode")
         }
       >
         {isLoading ? (
@@ -275,10 +279,10 @@ export const PhoneAuthForm: React.FC = () => {
               size={20}
               aria-hidden="true"
             />
-            <span>Sending...</span>
+            <span>{tCommon("sending")}</span>
           </>
         ) : (
-          "Send verification code"
+          t("sendVerificationCode")
         )}
       </Button>
     </form>

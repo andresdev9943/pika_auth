@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/navigation";
 import useAuthStore from "@/store/authStore";
+import { useTranslations } from "next-intl";
 
 export default function Home() {
   const router = useRouter();
   const { isAuthenticated } = useAuthStore();
+  const t = useTranslations("common");
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -27,7 +29,7 @@ export default function Home() {
       <div className="relative z-10 flex flex-col items-center gap-4">
         <div className="w-12 h-12 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
         <div className="text-primary text-lg font-mono animate-pulse">
-          Loading...
+          {t("loading")}
         </div>
       </div>
     </div>

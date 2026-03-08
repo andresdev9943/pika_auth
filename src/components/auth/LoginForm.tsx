@@ -13,25 +13,27 @@ import { GoogleAuthButton } from "./GoogleAuthButton";
 import { PhoneAuthForm } from "./PhoneAuthForm";
 import { EmailAuthForm } from "./EmailAuthForm";
 import { EnvelopeSimple, Phone, GoogleChromeLogo } from "@phosphor-icons/react";
+import { useTranslations } from "next-intl";
 
 export const LoginForm: React.FC = () => {
   const [activeTab, setActiveTab] = useState("google");
+  const t = useTranslations("auth");
 
   return (
     <Card
       className="w-full max-w-md mx-auto glass glow-hover border-2 border-primary/20 transition-all duration-300 hover:border-primary/40"
       role="region"
-      aria-label="Login form"
+      aria-label={t("loginForm")}
     >
       <CardHeader className="space-y-2 pb-6">
         <CardTitle
           className="text-2xl font-bold text-center text-shimmer"
           id="login-heading"
         >
-          Welcome back
+          {t("welcomeBack")}
         </CardTitle>
         <CardDescription className="text-center text-muted-foreground font-mono text-xs">
-          Sign in to your account using one of the methods below
+          {t("signInDescription")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -46,7 +48,7 @@ export const LoginForm: React.FC = () => {
             variant="line"
             className="grid w-full grid-cols-3 mb-8 bg-dark-bg/50 rounded-lg border border-primary/10"
             role="tablist"
-            aria-label="Sign in methods"
+            aria-label={t("signInMethods")}
           >
             <TabsTrigger
               value="google"
@@ -55,11 +57,11 @@ export const LoginForm: React.FC = () => {
               role="tab"
               aria-selected={activeTab === "google"}
               aria-controls="google-panel"
-              aria-label="Sign in with Google"
+              aria-label={t("signInWithGoogle")}
             >
               <GoogleChromeLogo className="w-4 h-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Google</span>
-              <span className="sm:hidden sr-only">Google</span>
+              <span className="hidden sm:inline">{t("google")}</span>
+              <span className="sm:hidden sr-only">{t("google")}</span>
             </TabsTrigger>
             <TabsTrigger
               value="phone"
@@ -68,11 +70,11 @@ export const LoginForm: React.FC = () => {
               role="tab"
               aria-selected={activeTab === "phone"}
               aria-controls="phone-panel"
-              aria-label="Sign in with phone number"
+              aria-label={t("signInWithPhone")}
             >
               <Phone className="w-4 h-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Phone</span>
-              <span className="sm:hidden sr-only">Phone</span>
+              <span className="hidden sm:inline">{t("phone")}</span>
+              <span className="sm:hidden sr-only">{t("phone")}</span>
             </TabsTrigger>
             <TabsTrigger
               value="email"
@@ -81,11 +83,11 @@ export const LoginForm: React.FC = () => {
               role="tab"
               aria-selected={activeTab === "email"}
               aria-controls="email-panel"
-              aria-label="Sign in with email"
+              aria-label={t("signInWithEmail")}
             >
               <EnvelopeSimple className="w-4 h-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Email</span>
-              <span className="sm:hidden sr-only">Email</span>
+              <span className="hidden sm:inline">{t("email")}</span>
+              <span className="sm:hidden sr-only">{t("email")}</span>
             </TabsTrigger>
           </TabsList>
 
@@ -98,7 +100,7 @@ export const LoginForm: React.FC = () => {
           >
             <div className="text-center mb-4">
               <p className="text-sm text-muted-foreground">
-                Continue with your Google account
+                {t("continueWithGoogleAccount")}
               </p>
             </div>
             <GoogleAuthButton />
