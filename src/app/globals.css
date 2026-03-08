@@ -83,48 +83,84 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.87 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.371 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  /* Pika.me-inspired dark theme with green accent */
+  --background: oklch(0.08 0 0); /* Near-black background */
+  --foreground: oklch(0.98 0 0); /* Bright white text */
+  --card: oklch(0.12 0 0); /* Slightly lighter card background */
+  --card-foreground: oklch(0.98 0 0);
+  --popover: oklch(0.12 0 0);
+  --popover-foreground: oklch(0.98 0 0);
+
+  /* Matrix-style green accent inspired by pika.me */
+  --primary: oklch(0.85 0.18 145); /* Bright green #00ff00-ish */
+  --primary-foreground: oklch(0.08 0 0);
+  --primary-dark: oklch(0.7 0.18 145); /* Darker green for hover */
+
+  --secondary: oklch(0.18 0 0);
+  --secondary-foreground: oklch(0.98 0 0);
+  --muted: oklch(0.18 0 0);
+  --muted-foreground: oklch(0.6 0 0);
+  --accent: oklch(0.25 0 0);
+  --accent-foreground: oklch(0.98 0 0);
+  --destructive: oklch(0.65 0.25 25);
+  --border: oklch(0.2 0 0);
+  --input: oklch(0.15 0 0);
+  --ring: oklch(0.85 0.18 145); /* Green focus rings */
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
   --chart-3: oklch(0.546 0.245 262.881);
   --chart-4: oklch(0.488 0.243 264.376);
   --chart-5: oklch(0.424 0.199 265.638);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar: oklch(0.12 0 0);
+  --sidebar-foreground: oklch(0.98 0 0);
+  --sidebar-primary: oklch(0.85 0.18 145);
+  --sidebar-primary-foreground: oklch(0.08 0 0);
+  --sidebar-accent: oklch(0.18 0 0);
+  --sidebar-accent-foreground: oklch(0.98 0 0);
+  --sidebar-border: oklch(0.2 0 0);
+  --sidebar-ring: oklch(0.85 0.18 145);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
+
   html {
-    @apply font-mono;
+    @apply font-mono scroll-smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings:
+      "liga" 1,
+      "calt" 1;
+  }
+
+  /* Smooth scrollbar styling for webkit browsers */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: oklch(0.08 0 0);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: oklch(0.85 0.18 145 / 0.3);
+    border-radius: 5px;
+    transition: background 0.3s;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: oklch(0.85 0.18 145 / 0.5);
+  }
+
+  /* Selection styling */
+  ::selection {
+    background-color: oklch(0.85 0.18 145 / 0.3);
+    color: oklch(0.98 0 0);
   }
 }
 
@@ -134,15 +170,16 @@
 }
 
 .PhoneInputInput {
-  @apply flex-1 bg-transparent border-0 outline-none text-sm h-full;
+  @apply flex-1 bg-transparent border-0 outline-none text-sm h-full font-mono;
   @apply focus:ring-0 focus:outline-none;
   @apply text-foreground placeholder:text-muted-foreground;
 }
 
 .PhoneInputCountry {
-  @apply flex items-center gap-1 px-2 py-1 rounded-md;
-  @apply hover:bg-muted/50 transition-colors;
-  background-color: oklch(0.15 0 0);
+  @apply flex items-center gap-1 px-2 py-1 rounded-lg transition-all duration-300;
+  @apply hover:bg-primary/10 hover:border-primary/30;
+  background-color: oklch(0.12 0 0);
+  border: 1px solid oklch(0.2 0 0);
 }
 
 .PhoneInputCountryIcon {
@@ -150,57 +187,177 @@
 }
 
 .PhoneInputCountrySelect {
-  @apply outline-none cursor-pointer;
-  @apply text-foreground rounded-md px-2 py-1;
-  background-color: oklch(0.15 0 0) !important;
-  color: oklch(0.985 0 0) !important;
-  border: 1px solid oklch(0.25 0 0) !important;
+  @apply outline-none cursor-pointer font-mono transition-all duration-300;
+  @apply text-foreground rounded-lg px-2 py-1;
+  background-color: oklch(0.12 0 0) !important;
+  color: oklch(0.98 0 0) !important;
+  border: 1px solid oklch(0.2 0 0) !important;
   min-width: 60px;
 }
 
+.PhoneInputCountrySelect:hover {
+  border-color: oklch(0.85 0.18 145 / 0.5) !important;
+}
+
 .PhoneInputCountrySelect:focus {
-  border-color: oklch(0.87 0 0) !important;
-  box-shadow: 0 0 0 2px oklch(0.87 0 0 / 0.2) !important;
+  border-color: oklch(0.85 0.18 145) !important;
+  box-shadow: 0 0 0 2px oklch(0.85 0.18 145 / 0.2) !important;
 }
 
 /* Target the dropdown options */
 .PhoneInputCountrySelect option {
-  background-color: oklch(0.15 0 0) !important;
-  color: oklch(0.985 0 0) !important;
+  background-color: oklch(0.12 0 0) !important;
+  color: oklch(0.98 0 0) !important;
   padding: 8px 12px !important;
 }
 
 .PhoneInputCountrySelect option:hover {
-  background-color: oklch(0.25 0 0) !important;
+  background-color: oklch(0.18 0 0) !important;
 }
 
 .PhoneInputCountrySelect option:checked,
 .PhoneInputCountrySelect option:focus {
-  background-color: oklch(0.87 0 0 / 0.2) !important;
+  background-color: oklch(0.85 0.18 145 / 0.2) !important;
 }
 
 .PhoneInputCountrySelectArrow {
   @apply ml-1 opacity-50;
-  color: oklch(0.985 0 0) !important;
+  color: oklch(0.98 0 0) !important;
 }
 
 /* Additional styling for the input wrapper */
 .phone-input-container .PhoneInput {
-  background-color: oklch(0.15 0 0);
+  background-color: oklch(0.12 0 0);
   border-radius: 0.5rem;
 }
 
 /* Custom dark theme utility classes */
 @layer utilities {
   .bg-dark-bg {
-    background-color: oklch(0.1 0 0);
+    background-color: oklch(0.08 0 0);
   }
 
   .bg-dark-card {
-    background-color: oklch(0.15 0 0);
+    background-color: oklch(0.12 0 0);
   }
 
   .border-dark-border {
-    border-color: oklch(0.25 0 0);
+    border-color: oklch(0.2 0 0);
+  }
+
+  /* Glassmorphism effect */
+  .glass {
+    background: oklch(0.12 0 0 / 0.8);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  /* Matrix-style text shimmer */
+  .text-shimmer {
+    background: linear-gradient(
+      90deg,
+      oklch(0.85 0.18 145),
+      oklch(0.95 0.15 145),
+      oklch(0.85 0.18 145)
+    );
+    background-size: 200% auto;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 3s linear infinite;
+  }
+
+  /* Glow effect for primary elements */
+  .glow {
+    box-shadow:
+      0 0 20px oklch(0.85 0.18 145 / 0.15),
+      0 0 40px oklch(0.85 0.18 145 / 0.1);
+  }
+
+  .glow-hover:hover {
+    box-shadow:
+      0 0 20px oklch(0.85 0.18 145 / 0.25),
+      0 0 40px oklch(0.85 0.18 145 / 0.15),
+      0 0 60px oklch(0.85 0.18 145 / 0.1);
+  }
+}
+
+/* Keyframe animations */
+@keyframes shimmer {
+  0% {
+    background-position: 0% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: translateX(-4px);
+  }
+  20%,
+  40%,
+  60%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+/* Animation utilities */
+@layer utilities {
+  .animate-float {
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .animate-pulse-glow {
+    animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .animate-fade-in-up {
+    animation: fade-in-up 0.5s ease-out;
+  }
+
+  .animate-shake {
+    animation: shake 0.5s ease-in-out;
   }
 }

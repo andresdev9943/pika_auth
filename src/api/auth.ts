@@ -146,7 +146,7 @@ export const verifyPhoneCode = async (
     }
 
     // Valid codes
-    if (!VALID_CODES.includes(code)) {
+    if (!VALID_CODES.includes(code as (typeof VALID_CODES)[number])) {
       return {
         success: false,
         error: API_ERRORS.INVALID_CREDENTIALS,
@@ -268,7 +268,7 @@ export const verifyEmailCode = async (
     }
 
     // Valid codes
-    if (!VALID_CODES.includes(code)) {
+    if (!VALID_CODES.includes(code as (typeof VALID_CODES)[number])) {
       return {
         success: false,
         error: API_ERRORS.INVALID_CREDENTIALS,

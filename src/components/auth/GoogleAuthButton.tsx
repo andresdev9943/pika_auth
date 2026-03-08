@@ -15,20 +15,20 @@ export const GoogleAuthButton: React.FC = () => {
   return (
     <Button
       variant="outline"
-      className="w-full h-11 text-sm font-medium transition-all hover:scale-[1.01] hover:shadow-lg hover:shadow-primary/20"
+      className="w-full h-12 text-sm font-medium transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-primary/20 hover:border-primary/50 border-2 bg-dark-card/50"
       onClick={handleGoogleLogin}
       disabled={googleLoginMutation.isPending}
       aria-label="Sign in with Google"
     >
       {googleLoginMutation.isPending ? (
         <>
-          <CircleNotch className="animate-spin" />
-          <span>Signing in...</span>
+          <CircleNotch className="animate-spin text-primary" size={20} />
+          <span className="font-mono">Signing in...</span>
         </>
       ) : (
         <>
           <svg
-            className="w-5 h-5"
+            className="w-5 h-5 transition-transform group-hover:scale-110"
             viewBox="0 0 24 24"
             fill="currentColor"
             xmlns="http://www.w3.org/2000/svg"
@@ -50,7 +50,7 @@ export const GoogleAuthButton: React.FC = () => {
               fill="#EA4335"
             />
           </svg>
-          <span>Continue with Google</span>
+          <span className="font-mono">Continue with Google</span>
         </>
       )}
     </Button>

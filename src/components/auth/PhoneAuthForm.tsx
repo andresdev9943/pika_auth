@@ -124,7 +124,7 @@ export const PhoneAuthForm: React.FC = () => {
 
   if (step === "code") {
     return (
-      <div className="space-y-6">
+      <div className="space-y-6 animate-fade-in-up">
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <Button
@@ -133,12 +133,15 @@ export const PhoneAuthForm: React.FC = () => {
               onClick={handleBackToPhone}
               disabled={isLoading}
               aria-label="Back to phone input"
+              className="hover:bg-primary/10 hover:text-primary"
             >
               <ArrowLeft />
             </Button>
             <div>
-              <h3 className="text-lg font-semibold">Verify your phone</h3>
-              <p className="text-sm text-muted-foreground">
+              <h3 className="text-lg font-semibold font-mono text-primary">
+                Verify your phone
+              </h3>
+              <p className="text-xs text-muted-foreground font-mono">
                 Enter the code sent to {phoneNumber}
               </p>
             </div>
@@ -154,15 +157,16 @@ export const PhoneAuthForm: React.FC = () => {
 
         <div className="text-center">
           {resendCountdown > 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Resend code in {resendCountdown}s
+            <p className="text-sm text-muted-foreground font-mono">
+              Resend code in{" "}
+              <span className="text-primary font-bold">{resendCountdown}s</span>
             </p>
           ) : (
             <Button
               variant="link"
               onClick={handleResendCode}
               disabled={isLoading}
-              className="text-primary"
+              className="text-primary hover:text-primary/80 font-mono"
             >
               Resend code
             </Button>
@@ -171,7 +175,7 @@ export const PhoneAuthForm: React.FC = () => {
 
         {isLoading && (
           <div className="flex justify-center">
-            <CircleNotch className="animate-spin text-primary" />
+            <CircleNotch className="animate-spin text-primary" size={24} />
           </div>
         )}
       </div>
@@ -206,7 +210,7 @@ export const PhoneAuthForm: React.FC = () => {
                 }}
                 onBlur={field.onBlur}
                 disabled={isLoading}
-                className="flex h-11 w-full rounded-lg border-2 border-dark-border bg-dark-card px-3 py-2 text-sm transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 disabled:opacity-50"
+                className="flex h-12 w-full rounded-lg border-2 border-dark-border bg-dark-card/80 backdrop-blur-sm px-3 py-2 text-sm transition-all duration-300 hover:border-primary/50 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 disabled:opacity-50"
                 aria-invalid={!!errors.phone}
                 aria-describedby={errors.phone ? "phone-error" : undefined}
               />
@@ -214,7 +218,11 @@ export const PhoneAuthForm: React.FC = () => {
           />
         </div>
         {errors.phone && (
-          <p id="phone-error" className="text-sm text-destructive" role="alert">
+          <p
+            id="phone-error"
+            className="text-sm text-destructive font-mono animate-shake"
+            role="alert"
+          >
             {errors.phone.message}
           </p>
         )}
@@ -222,12 +230,15 @@ export const PhoneAuthForm: React.FC = () => {
 
       <Button
         type="submit"
-        className="w-full h-11 text-sm font-medium"
+        className="w-full h-12 text-sm font-medium font-mono"
         disabled={isLoading || !phoneValue}
       >
         {isLoading ? (
           <>
-            <CircleNotch className="animate-spin" />
+            <CircleNotch
+              className="animate-spin text-primary-foreground"
+              size={20}
+            />
             <span>Sending...</span>
           </>
         ) : (

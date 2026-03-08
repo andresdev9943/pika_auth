@@ -123,7 +123,7 @@ export const EmailAuthForm: React.FC = () => {
 
   if (step === "code") {
     return (
-      <div className="space-y-6">
+      <div className="space-y-6 animate-fade-in-up">
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <Button
@@ -132,12 +132,15 @@ export const EmailAuthForm: React.FC = () => {
               onClick={handleBackToEmail}
               disabled={isLoading}
               aria-label="Back to email input"
+              className="hover:bg-primary/10 hover:text-primary"
             >
               <ArrowLeft />
             </Button>
             <div>
-              <h3 className="text-lg font-semibold">Check your email</h3>
-              <p className="text-sm text-muted-foreground">
+              <h3 className="text-lg font-semibold font-mono text-primary">
+                Check your email
+              </h3>
+              <p className="text-xs text-muted-foreground font-mono">
                 Enter the code sent to {email}
               </p>
             </div>
@@ -153,15 +156,16 @@ export const EmailAuthForm: React.FC = () => {
 
         <div className="text-center">
           {resendCountdown > 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Resend code in {resendCountdown}s
+            <p className="text-sm text-muted-foreground font-mono">
+              Resend code in{" "}
+              <span className="text-primary font-bold">{resendCountdown}s</span>
             </p>
           ) : (
             <Button
               variant="link"
               onClick={handleResendCode}
               disabled={isLoading}
-              className="text-primary"
+              className="text-primary hover:text-primary/80 font-mono"
             >
               Resend code
             </Button>
@@ -170,7 +174,7 @@ export const EmailAuthForm: React.FC = () => {
 
         {isLoading && (
           <div className="flex justify-center">
-            <CircleNotch className="animate-spin text-primary" />
+            <CircleNotch className="animate-spin text-primary" size={24} />
           </div>
         )}
       </div>
@@ -201,10 +205,14 @@ export const EmailAuthForm: React.FC = () => {
           disabled={isLoading}
           aria-invalid={!!errors.email}
           aria-describedby={errors.email ? "email-error" : undefined}
-          className="h-11"
+          className="h-12 bg-dark-card/80 backdrop-blur-sm"
         />
         {errors.email && (
-          <p id="email-error" className="text-sm text-destructive" role="alert">
+          <p
+            id="email-error"
+            className="text-sm text-destructive font-mono animate-shake"
+            role="alert"
+          >
             {errors.email.message}
           </p>
         )}
@@ -212,12 +220,15 @@ export const EmailAuthForm: React.FC = () => {
 
       <Button
         type="submit"
-        className="w-full h-11 text-sm font-medium"
+        className="w-full h-12 text-sm font-medium font-mono"
         disabled={isLoading || !emailValue}
       >
         {isLoading ? (
           <>
-            <CircleNotch className="animate-spin" />
+            <CircleNotch
+              className="animate-spin text-primary-foreground"
+              size={20}
+            />
             <span>Sending...</span>
           </>
         ) : (

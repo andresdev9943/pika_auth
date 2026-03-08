@@ -18,12 +18,12 @@ export const LoginForm: React.FC = () => {
   const [activeTab, setActiveTab] = useState("google");
 
   return (
-    <Card className="w-full max-w-md mx-auto shadow-2xl shadow-primary/10 border-dark-border bg-dark-card/80 backdrop-blur-sm">
+    <Card className="w-full max-w-md mx-auto glass glow-hover border-2 border-primary/20 transition-all duration-300 hover:border-primary/40">
       <CardHeader className="space-y-2 pb-6">
-        <CardTitle className="text-2xl font-bold text-center bg-gradient-to-r from-primary to-green-400 bg-clip-text text-transparent">
+        <CardTitle className="text-2xl font-bold text-center text-shimmer">
           Welcome back
         </CardTitle>
-        <CardDescription className="text-center text-muted-foreground">
+        <CardDescription className="text-center text-muted-foreground font-mono text-xs">
           Sign in to your account using one of the methods below
         </CardDescription>
       </CardHeader>
@@ -36,13 +36,13 @@ export const LoginForm: React.FC = () => {
         >
           <TabsList
             variant="line"
-            className="grid w-full grid-cols-3 mb-8 bg-dark-bg/50 p-1 rounded-lg"
+            className="grid w-full grid-cols-3 mb-8 bg-dark-bg/50 rounded-lg border border-primary/10"
             role="tablist"
             aria-label="Sign in methods"
           >
             <TabsTrigger
               value="google"
-              className="flex items-center gap-2 data-active:bg-primary/10 data-active:text-primary"
+              className="flex items-center gap-2 transition-all duration-300 data-active:bg-primary/10 data-active:text-primary data-active:shadow-lg data-active:shadow-primary/20 hover:bg-primary/5"
               role="tab"
               aria-selected={activeTab === "google"}
               aria-controls="google-panel"
@@ -52,7 +52,7 @@ export const LoginForm: React.FC = () => {
             </TabsTrigger>
             <TabsTrigger
               value="phone"
-              className="flex items-center gap-2 data-active:bg-primary/10 data-active:text-primary"
+              className="flex items-center gap-2 transition-all duration-300 data-active:bg-primary/10 data-active:text-primary data-active:shadow-lg data-active:shadow-primary/20 hover:bg-primary/5"
               role="tab"
               aria-selected={activeTab === "phone"}
               aria-controls="phone-panel"
@@ -62,7 +62,7 @@ export const LoginForm: React.FC = () => {
             </TabsTrigger>
             <TabsTrigger
               value="email"
-              className="flex items-center gap-2 data-active:bg-primary/10 data-active:text-primary"
+              className="flex items-center gap-2 transition-all duration-300 data-active:bg-primary/10 data-active:text-primary data-active:shadow-lg data-active:shadow-primary/20 hover:bg-primary/5"
               role="tab"
               aria-selected={activeTab === "email"}
               aria-controls="email-panel"
@@ -108,14 +108,20 @@ export const LoginForm: React.FC = () => {
           </TabsContent>
         </Tabs>
 
-        <div className="mt-8 pt-6 border-t border-dark-border">
-          <p className="text-xs text-center text-muted-foreground">
+        <div className="mt-8 pt-6 border-t border-primary/10">
+          <p className="text-xs text-center text-muted-foreground font-mono">
             By continuing, you agree to our{" "}
-            <a href="#" className="text-primary hover:underline">
+            <a
+              href="#"
+              className="text-primary hover:underline transition-all hover:text-primary/80"
+            >
               Terms of Service
             </a>{" "}
             and{" "}
-            <a href="#" className="text-primary hover:underline">
+            <a
+              href="#"
+              className="text-primary hover:underline transition-all hover:text-primary/80"
+            >
               Privacy Policy
             </a>
           </p>

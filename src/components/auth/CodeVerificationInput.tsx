@@ -125,7 +125,9 @@ export const CodeVerificationInput: React.FC<CodeVerificationInputProps> = ({
         {codes.map((code, index) => (
           <input
             key={index}
-            ref={(el) => (inputRefs.current[index] = el)}
+            ref={(el) => {
+              inputRefs.current[index] = el;
+            }}
             type="text"
             inputMode="numeric"
             maxLength={1}
@@ -138,14 +140,14 @@ export const CodeVerificationInput: React.FC<CodeVerificationInputProps> = ({
             aria-label={`Digit ${index + 1} of ${length}`}
             aria-invalid={!!error}
             className={cn(
-              "w-12 h-14 text-center text-xl font-semibold rounded-lg border-2 transition-all",
-              "bg-dark-card text-foreground",
-              "focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary",
+              "w-12 h-14 text-center text-xl font-mono font-bold rounded-lg border-2 transition-all duration-300",
+              "bg-dark-card/80 text-foreground backdrop-blur-sm",
+              "focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary focus:scale-105 focus:shadow-lg focus:shadow-primary/20",
               "disabled:opacity-50 disabled:cursor-not-allowed",
               error
-                ? "border-destructive focus:ring-destructive focus:border-destructive"
+                ? "border-destructive focus:ring-destructive focus:border-destructive animate-shake"
                 : "border-dark-border hover:border-primary/50",
-              code && !error && "border-primary/70"
+              code && !error && "border-primary/70 shadow-md shadow-primary/10"
             )}
           />
         ))}
