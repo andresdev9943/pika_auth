@@ -127,3 +127,80 @@
     @apply font-mono;
   }
 }
+
+/* Phone input custom styles */
+.PhoneInput {
+  @apply flex items-center gap-2 w-full;
+}
+
+.PhoneInputInput {
+  @apply flex-1 bg-transparent border-0 outline-none text-sm h-full;
+  @apply focus:ring-0 focus:outline-none;
+  @apply text-foreground placeholder:text-muted-foreground;
+}
+
+.PhoneInputCountry {
+  @apply flex items-center gap-1 px-2 py-1 rounded-md;
+  @apply hover:bg-muted/50 transition-colors;
+  background-color: oklch(0.15 0 0);
+}
+
+.PhoneInputCountryIcon {
+  @apply w-5 h-5;
+}
+
+.PhoneInputCountrySelect {
+  @apply outline-none cursor-pointer;
+  @apply text-foreground rounded-md px-2 py-1;
+  background-color: oklch(0.15 0 0) !important;
+  color: oklch(0.985 0 0) !important;
+  border: 1px solid oklch(0.25 0 0) !important;
+  min-width: 60px;
+}
+
+.PhoneInputCountrySelect:focus {
+  border-color: oklch(0.87 0 0) !important;
+  box-shadow: 0 0 0 2px oklch(0.87 0 0 / 0.2) !important;
+}
+
+/* Target the dropdown options */
+.PhoneInputCountrySelect option {
+  background-color: oklch(0.15 0 0) !important;
+  color: oklch(0.985 0 0) !important;
+  padding: 8px 12px !important;
+}
+
+.PhoneInputCountrySelect option:hover {
+  background-color: oklch(0.25 0 0) !important;
+}
+
+.PhoneInputCountrySelect option:checked,
+.PhoneInputCountrySelect option:focus {
+  background-color: oklch(0.87 0 0 / 0.2) !important;
+}
+
+.PhoneInputCountrySelectArrow {
+  @apply ml-1 opacity-50;
+  color: oklch(0.985 0 0) !important;
+}
+
+/* Additional styling for the input wrapper */
+.phone-input-container .PhoneInput {
+  background-color: oklch(0.15 0 0);
+  border-radius: 0.5rem;
+}
+
+/* Custom dark theme utility classes */
+@layer utilities {
+  .bg-dark-bg {
+    background-color: oklch(0.1 0 0);
+  }
+
+  .bg-dark-card {
+    background-color: oklch(0.15 0 0);
+  }
+
+  .border-dark-border {
+    border-color: oklch(0.25 0 0);
+  }
+}
