@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,6 +11,7 @@ import { sendEmailCode, verifyEmailCode } from "@/api/auth";
 import useAuthStore from "@/store/authStore";
 import { toast } from "sonner";
 import { CodeVerificationInput } from "./CodeVerificationInput";
+import { emailSchema, type EmailFormData } from "@/schemas/auth";
 
 type EmailAuthStep = "email" | "code";
 
@@ -16,9 +19,25 @@ export const EmailAuthForm: React.FC = () => {
   const [step, setStep] = useState<EmailAuthStep>("email");
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [resendCountdown, setResendCountdown] = useState(0);
+  const [verificationError, setVerificationError] = useState<string | null>(
+    null
+  );
   const { login } = useAuthStore();
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    setError: setFormError,
+    clearErrors,
+    watch,
+  } = useForm<EmailFormData>({
+    resolver: zodResolver(emailSchema),
+    mode: "onBlur",
+  });
+
+  const emailValue = watch("email");
 
   useEffect(() => {
     if (resendCountdown > 0) {
@@ -30,29 +49,12 @@ export const EmailAuthForm: React.FC = () => {
     }
   }, [resendCountdown]);
 
-  const validateEmail = (email: string): boolean => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-  };
-
-  const handleSendCode = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!email) {
-      setError("Please enter an email address");
-      return;
-    }
-
-    if (!validateEmail(email)) {
-      setError("Please enter a valid email address");
-      return;
-    }
-
+  const handleSendCode = async (data: EmailFormData) => {
     try {
       setIsLoading(true);
-      setError(null);
+      setEmail(data.email);
 
-      const response = await sendEmailCode(email);
+      const response = await sendEmailCode(data.email);
 
       if (response.success) {
         setStep("code");
@@ -60,12 +62,12 @@ export const EmailAuthForm: React.FC = () => {
         toast.success("Verification code sent to your email!");
       } else {
         const errorMessage = response.error?.message || "Failed to send code";
-        setError(errorMessage);
+        setFormError("email", { message: errorMessage });
         toast.error(errorMessage);
       }
     } catch {
       const errorMessage = "An unexpected error occurred";
-      setError(errorMessage);
+      setFormError("email", { message: errorMessage });
       toast.error(errorMessage);
     } finally {
       setIsLoading(false);
@@ -75,7 +77,7 @@ export const EmailAuthForm: React.FC = () => {
   const handleVerifyCode = async (code: string) => {
     try {
       setIsLoading(true);
-      setError(null);
+      setVerificationError(null);
 
       const response = await verifyEmailCode(email, code);
 
@@ -85,12 +87,12 @@ export const EmailAuthForm: React.FC = () => {
       } else {
         const errorMessage =
           response.error?.message || "Invalid verification code";
-        setError(errorMessage);
+        setVerificationError(errorMessage);
         toast.error(errorMessage);
       }
     } catch {
       const errorMessage = "An unexpected error occurred";
-      setError(errorMessage);
+      setVerificationError(errorMessage);
       toast.error(errorMessage);
     } finally {
       setIsLoading(false);
@@ -102,7 +104,6 @@ export const EmailAuthForm: React.FC = () => {
 
     try {
       setIsLoading(true);
-      setError(null);
 
       const response = await sendEmailCode(email);
 
@@ -111,12 +112,10 @@ export const EmailAuthForm: React.FC = () => {
         toast.success("Code resent!");
       } else {
         const errorMessage = response.error?.message || "Failed to resend code";
-        setError(errorMessage);
         toast.error(errorMessage);
       }
     } catch {
       const errorMessage = "An unexpected error occurred";
-      setError(errorMessage);
       toast.error(errorMessage);
     } finally {
       setIsLoading(false);
@@ -125,7 +124,7 @@ export const EmailAuthForm: React.FC = () => {
 
   const handleBackToEmail = () => {
     setStep("email");
-    setError(null);
+    setVerificationError(null);
   };
 
   if (step === "code") {
@@ -154,7 +153,7 @@ export const EmailAuthForm: React.FC = () => {
         <CodeVerificationInput
           onComplete={handleVerifyCode}
           disabled={isLoading}
-          error={error}
+          error={verificationError}
           autoFocus
         />
 
@@ -185,7 +184,11 @@ export const EmailAuthForm: React.FC = () => {
   }
 
   return (
-    <form onSubmit={handleSendCode} className="space-y-6" noValidate>
+    <form
+      onSubmit={handleSubmit(handleSendCode)}
+      className="space-y-6"
+      noValidate
+    >
       <div className="space-y-2">
         <Label htmlFor="email" className="text-sm font-medium">
           Email address
@@ -194,24 +197,21 @@ export const EmailAuthForm: React.FC = () => {
           id="email"
           type="email"
           placeholder="you@example.com"
-          value={email}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            setError(null);
-          }}
-          onBlur={() => {
-            if (email && !validateEmail(email)) {
-              setError("Please enter a valid email address");
-            }
-          }}
+          {...register("email", {
+            onChange: () => {
+              if (errors.email) {
+                clearErrors("email");
+              }
+            },
+          })}
           disabled={isLoading}
-          aria-invalid={!!error}
-          aria-describedby={error ? "email-error" : undefined}
+          aria-invalid={!!errors.email}
+          aria-describedby={errors.email ? "email-error" : undefined}
           className="h-11"
         />
-        {error && (
+        {errors.email && (
           <p id="email-error" className="text-sm text-destructive" role="alert">
-            {error}
+            {errors.email.message}
           </p>
         )}
       </div>
@@ -219,7 +219,7 @@ export const EmailAuthForm: React.FC = () => {
       <Button
         type="submit"
         className="w-full h-11 text-sm font-medium"
-        disabled={isLoading || !email}
+        disabled={isLoading || !emailValue}
       >
         {isLoading ? (
           <>

@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { CircleNotch, ArrowLeft } from "@phosphor-icons/react";
@@ -10,6 +12,7 @@ import { toast } from "sonner";
 import { CodeVerificationInput } from "./CodeVerificationInput";
 import PhoneInput from "react-phone-number-input";
 import "react-phone-number-input/style.css";
+import { phoneSchema, type PhoneFormData } from "@/schemas/auth";
 
 type PhoneAuthStep = "phone" | "code";
 
@@ -17,9 +20,25 @@ export const PhoneAuthForm: React.FC = () => {
   const [step, setStep] = useState<PhoneAuthStep>("phone");
   const [phoneNumber, setPhoneNumber] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [resendCountdown, setResendCountdown] = useState(0);
+  const [verificationError, setVerificationError] = useState<string | null>(
+    null
+  );
   const { login } = useAuthStore();
+
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+    setError: setFormError,
+    clearErrors,
+    watch,
+  } = useForm<PhoneFormData>({
+    resolver: zodResolver(phoneSchema),
+    mode: "onBlur",
+  });
+
+  const phoneValue = watch("phone");
 
   useEffect(() => {
     if (resendCountdown > 0) {
@@ -31,19 +50,12 @@ export const PhoneAuthForm: React.FC = () => {
     }
   }, [resendCountdown]);
 
-  const handleSendCode = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!phoneNumber) {
-      setError("Please enter a phone number");
-      return;
-    }
-
+  const handleSendCode = async (data: PhoneFormData) => {
     try {
       setIsLoading(true);
-      setError(null);
+      setPhoneNumber(data.phone);
 
-      const response = await sendPhoneCode(phoneNumber);
+      const response = await sendPhoneCode(data.phone);
 
       if (response.success) {
         setStep("code");
@@ -51,12 +63,12 @@ export const PhoneAuthForm: React.FC = () => {
         toast.success("Verification code sent!");
       } else {
         const errorMessage = response.error?.message || "Failed to send code";
-        setError(errorMessage);
+        setFormError("phone", { message: errorMessage });
         toast.error(errorMessage);
       }
     } catch {
       const errorMessage = "An unexpected error occurred";
-      setError(errorMessage);
+      setFormError("phone", { message: errorMessage });
       toast.error(errorMessage);
     } finally {
       setIsLoading(false);
@@ -66,7 +78,7 @@ export const PhoneAuthForm: React.FC = () => {
   const handleVerifyCode = async (code: string) => {
     try {
       setIsLoading(true);
-      setError(null);
+      setVerificationError(null);
 
       const response = await verifyPhoneCode(phoneNumber, code);
 
@@ -76,12 +88,12 @@ export const PhoneAuthForm: React.FC = () => {
       } else {
         const errorMessage =
           response.error?.message || "Invalid verification code";
-        setError(errorMessage);
+        setVerificationError(errorMessage);
         toast.error(errorMessage);
       }
     } catch {
       const errorMessage = "An unexpected error occurred";
-      setError(errorMessage);
+      setVerificationError(errorMessage);
       toast.error(errorMessage);
     } finally {
       setIsLoading(false);
@@ -93,7 +105,6 @@ export const PhoneAuthForm: React.FC = () => {
 
     try {
       setIsLoading(true);
-      setError(null);
 
       const response = await sendPhoneCode(phoneNumber);
 
@@ -102,12 +113,10 @@ export const PhoneAuthForm: React.FC = () => {
         toast.success("Code resent!");
       } else {
         const errorMessage = response.error?.message || "Failed to resend code";
-        setError(errorMessage);
         toast.error(errorMessage);
       }
     } catch {
       const errorMessage = "An unexpected error occurred";
-      setError(errorMessage);
       toast.error(errorMessage);
     } finally {
       setIsLoading(false);
@@ -116,7 +125,7 @@ export const PhoneAuthForm: React.FC = () => {
 
   const handleBackToPhone = () => {
     setStep("phone");
-    setError(null);
+    setVerificationError(null);
   };
 
   if (step === "code") {
@@ -145,7 +154,7 @@ export const PhoneAuthForm: React.FC = () => {
         <CodeVerificationInput
           onComplete={handleVerifyCode}
           disabled={isLoading}
-          error={error}
+          error={verificationError}
           autoFocus
         />
 
@@ -176,30 +185,43 @@ export const PhoneAuthForm: React.FC = () => {
   }
 
   return (
-    <form onSubmit={handleSendCode} className="space-y-6" noValidate>
+    <form
+      onSubmit={handleSubmit(handleSendCode)}
+      className="space-y-6"
+      noValidate
+    >
       <div className="space-y-2">
         <Label htmlFor="phone" className="text-sm font-medium">
           Phone number
         </Label>
         <div className="phone-input-container">
-          <PhoneInput
-            id="phone"
-            international
-            defaultCountry="US"
-            value={phoneNumber}
-            onChange={(value) => {
-              setPhoneNumber(value || "");
-              setError(null);
-            }}
-            disabled={isLoading}
-            className="flex h-11 w-full rounded-lg border-2 border-dark-border bg-dark-card px-3 py-2 text-sm transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 disabled:opacity-50"
-            aria-invalid={!!error}
-            aria-describedby={error ? "phone-error" : undefined}
+          <Controller
+            name="phone"
+            control={control}
+            render={({ field }) => (
+              <PhoneInput
+                id="phone"
+                international
+                defaultCountry="US"
+                value={field.value}
+                onChange={(value) => {
+                  field.onChange(value);
+                  if (errors.phone) {
+                    clearErrors("phone");
+                  }
+                }}
+                onBlur={field.onBlur}
+                disabled={isLoading}
+                className="flex h-11 w-full rounded-lg border-2 border-dark-border bg-dark-card px-3 py-2 text-sm transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 disabled:opacity-50"
+                aria-invalid={!!errors.phone}
+                aria-describedby={errors.phone ? "phone-error" : undefined}
+              />
+            )}
           />
         </div>
-        {error && (
+        {errors.phone && (
           <p id="phone-error" className="text-sm text-destructive" role="alert">
-            {error}
+            {errors.phone.message}
           </p>
         )}
       </div>
@@ -207,7 +229,7 @@ export const PhoneAuthForm: React.FC = () => {
       <Button
         type="submit"
         className="w-full h-11 text-sm font-medium"
-        disabled={isLoading || !phoneNumber}
+        disabled={isLoading || !phoneValue}
       >
         {isLoading ? (
           <>
